@@ -1,0 +1,59 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Errata from '../../../components/Errata.astro';
+import { stages } from '../../../data/stages.ts';
+import { ui } from '../../../i18n/ui.ts';
+import { localizeFrames } from '../../../lib/ide-frame.ts';
+import { getTopics, href, inline, langPaths, topicPath } from '../../../lib/topics.ts';
+
+export const getStaticPaths = (async () => {
+  const perLang = await Promise.all(
+    langPaths().map(async ({ params, props: { lang } }) => {
+      const topics = await getTopics(lang);
+      return topics.map((topic, index) => ({
+        params: { ...params, slug: topic.id },
+        props: { lang, topic, prev: topics[index - 1], next: topics[index + 1] },
+      }));
+    }),
+  );
+  return perLang.flat();
+}) satisfies GetStaticPaths;
+
+const { lang, topic, prev, next } = Astro.props;
+const t = ui[lang];
+const { title, card, now, changes } = topic.data;
+const { headings } = await render(topic.entry);
+const body = localizeFrames(topic.entry.rendered!.html, lang);
+const toc = [
+  { slug: 'memo', text: t.memo },
+  ...headings.filter((h) => h.depth === 2).map(({ slug, text }) => ({ slug, text })),
+  { slug: 'errata', text: t.errata },
+];
+---
+<Base lang={lang} path={topicPath(topic.id)} title={`${title} · ${t.suffix}`} description={card.replaceAll('`', '')} topic={topic.id} toc={toc}>
+  <article>
+    <header class="topic-head">
+      <p class="crumb">{t.stage} {topic.stage}. {stages[topic.stage - 1]!.text[lang].title}</p>
+      <h1>{title}</h1>
+      <p class="lead" set:html={inline(card)} />
+    </header>
+    <section class="memo" id="memo" aria-labelledby="memo-title">
+      <h2 id="memo-title">{t.memoTitle}</h2>
+      <ul>{now.map((fact) => <li set:html={inline(fact)} />)}</ul>
+      <p><a href="#errata">{t.memoLink} {changes.length}</a></p>
+    </section>
+    <div class="prose" set:html={body} />
+    <Errata lang={lang} changes={changes} />
+    <section class="sources">
+      <h2>{t.sources}</h2>
+      <ul>{topic.sources.map((url) => <li><a href={url} rel="noopener">{url.replace('https://', '')}</a></li>)}</ul>
+      <p>{t.lessons} {topic.lessons.join(', ')}</p>
+    </section>
+    <nav class="pager" aria-label={t.neighbours}>
+      {prev && <a rel="prev" href={href(lang, topicPath(prev.id))}><span>{t.prev}</span>{prev.data.title}</a>}
+      {next && <a rel="next" href={href(lang, topicPath(next.id))}><span>{t.next}</span>{next.data.title}</a>}
+    </nav>
+  </article>
+</Base>

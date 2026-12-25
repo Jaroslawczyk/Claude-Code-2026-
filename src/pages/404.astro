@@ -1,11 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import { href } from '../lib/topics.ts';
+
+// GitHub Pages отдаёт один файл 404 для всех адресов, поэтому здесь сразу три языка.
+const messages = [
+  { lang: 'ru', title: 'Такой страницы нет', text: 'Возможно, ссылка устарела.', link: 'Открыть дорожную карту' },
+  { lang: 'en', title: 'This page does not exist', text: 'The link may be outdated.', link: 'Open the roadmap' },
+  { lang: 'pl', title: 'Nie ma takiej strony', text: 'Link mógł się zdezaktualizować.', link: 'Otwórz mapę drogową' },
+] as const;
 ---
-<Base title="Страница не найдена" description="Такой страницы в справочнике нет.">
-  <header class="hero">
-    <h1>Такой страницы нет</h1>
-    <p class="lead">Возможно, ссылка устарела. Найдите тему в списке или вернитесь к дорожной карте.</p>
-    <p><a class="button" href={href('/')}>Открыть дорожную карту</a></p>
-  </header>
+<Base lang="ru" path="/404.html" translated={false} title="404 · Claude Code" description="Страница не найдена. Page not found. Nie znaleziono strony.">
+  <h1>404</h1>
+  {messages.map(({ lang, title, text, link }) => (
+    <section class="not-found" lang={lang}>
+      <h2>{title}</h2>
+      <p>{text} <a href={href(lang, '/')}>{link}</a></p>
+    </section>
+  ))}
 </Base>

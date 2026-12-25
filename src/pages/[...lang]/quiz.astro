@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { questions } from '../../data/quiz.ts';
+import { ui } from '../../i18n/ui.ts';
+import { href, inline, langPaths, topicPath } from '../../lib/topics.ts';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<Base lang={lang} path="/quiz/" title={`${t.navQuiz} · ${t.suffix}`} description={t.quizMeta}>
+  <header class="topic-head">
+    <h1>{t.navQuiz}</h1>
+    <p class="lead">{t.quizLead}</p>
+  </header>
+  <form class="quiz" data-right={t.right} data-wrong={t.wrong} data-answered={t.answered} data-correct={t.correct}>
+    {questions.map(({ answer, topic, text }, index) => (
+      <fieldset data-answer={answer}>
+        <legend>{index + 1}. <span set:html={inline(text[lang].question)} /></legend>
+        {text[lang].options.map((option, value) => (
+          <label><input type="radio" name={`q${index}`} value={value} /><span set:html={inline(option)} /></label>
+        ))}
+        <div role="status" data-result>
+          <p hidden><strong></strong> <span set:html={inline(text[lang].why)} /> <a href={href(lang, topicPath(topic))}>{t.openTopic}</a></p>
+        </div>
+      </fieldset>
+    ))}
+    <p class="score" role="status" data-score>{t.answered}: 0/{questions.length}. {t.correct}: 0</p>
+  </form>
+</Base>
+<script>import '../../scripts/quiz.ts';</script>

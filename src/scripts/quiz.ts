@@ -10,11 +10,11 @@ form?.addEventListener('change', (event) => {
 
   const right = input.value === field.dataset['answer'];
   field.dataset['state'] = right ? 'right' : 'wrong';
-  verdict.textContent = right ? 'Верно.' : 'Не совсем.';
+  verdict.textContent = (right ? form.dataset['right'] : form.dataset['wrong']) ?? '';
   note.hidden = false;
 
   const done = form.querySelectorAll('[data-state]').length;
   const correct = form.querySelectorAll('[data-state="right"]').length;
-  if (score) score.textContent = `Отвечено ${done} из ${form.querySelectorAll('fieldset').length}, верно ${correct}`;
+  if (score) score.textContent = `${form.dataset['answered']}: ${done}/${form.querySelectorAll('fieldset').length}. ${form.dataset['correct']}: ${correct}`;
 });
 form?.addEventListener('submit', (event) => event.preventDefault());

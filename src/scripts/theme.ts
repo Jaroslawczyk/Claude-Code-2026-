@@ -3,9 +3,11 @@ export function setupTheme(): void {
   const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   if (!button) return;
 
+  const label = button.querySelector('[data-theme-label]');
   const render = () => {
-    const dark = root.dataset['theme'] === 'dark';
-    button.textContent = dark ? 'Светлая бумага' : 'Тёмная бумага';
+    // На кнопке написано, какая тема включится.
+    const next = root.dataset['theme'] === 'dark' ? 'light' : 'dark';
+    if (label) label.textContent = button.dataset[next] ?? '';
   };
 
   button.addEventListener('click', () => {

@@ -7,20 +7,33 @@ import '../styles/layout.css';
 import '../styles/prose.css';
 import '../styles/ide.css';
 import '../styles/components.css';
+import LangMenu from '../components/LangMenu.astro';
 import TopicPanel from '../components/TopicPanel.astro';
-import { href } from '../lib/topics.ts';
+import { defaultLang, langs, ui, type Lang } from '../i18n/ui.ts';
+import { asset, href } from '../lib/topics.ts';
 
-interface Props { title: string; description: string; topic?: string; toc?: { slug: string; text: string }[] }
-const { title, description, topic, toc = [] } = Astro.props;
-const path = Astro.url.pathname;
+interface Props {
+  lang: Lang;
+  /** Адрес без приставки языка, например /quiz/. */
+  path: string;
+  title: string;
+  description: string;
+  topic?: string;
+  toc?: { slug: string; text: string }[];
+  /** Страница 404 одна на все языки, искать её переводы не нужно. */
+  translated?: boolean;
+}
+const { lang, path, title, description, topic, toc = [], translated = true } = Astro.props;
+const t = ui[lang];
+const absolute = (code: Lang) => new URL(href(code, path), Astro.site);
 const nav = [
-  { url: href('/'), label: 'Дорожная карта' },
-  { url: href('/changes/'), label: 'Что устарело' },
-  { url: href('/quiz/'), label: 'Проверь себя' },
+  { path: '/', label: t.navRoadmap },
+  { path: '/changes/', label: t.navChanges },
+  { path: '/quiz/', label: t.navQuiz },
 ];
 ---
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html lang={lang} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,37 +42,46 @@ const nav = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="article" />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
-    <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
-    <script is:inline src={href('/theme-init.js')}></script>
+    {translated && (
+      <>
+        <link rel="canonical" href={absolute(lang)} />
+        {langs.map((code) => <link rel="alternate" hreflang={code} href={absolute(code)} />)}
+        <link rel="alternate" hreflang="x-default" href={absolute(defaultLang)} />
+      </>
+    )}
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
+    <script is:inline src={asset('/theme-init.js')}></script>
   </head>
-  <body>
-    <a class="skip" href="#content">К содержанию</a>
+  <body data-copy-idle={t.copy} data-copy-done={t.copied} data-copy-manual={t.copyManual}>
+    <a class="skip" href="#content">{t.skip}</a>
     <header class="site-header">
-      <a class="brand" href={href('/')}>Claude Code <span>справочник</span></a>
-      <nav aria-label="Разделы">
-        {nav.map((item) => <a href={item.url} aria-current={path === item.url ? 'page' : undefined}>{item.label}</a>)}
+      <a class="brand" href={href(lang, '/')}>Claude Code <span>{t.brand}</span></a>
+      <nav aria-label={t.sections}>
+        {nav.map((item) => <a href={href(lang, item.path)} aria-current={path === item.path ? 'page' : undefined}>{item.label}</a>)}
       </nav>
       <div class="actions">
-        <button type="button" data-theme-toggle>Сменить тему</button>
-        <button class="open-topics" type="button" popovertarget="topics">Темы</button>
+        <LangMenu lang={lang} path={translated ? path : '/'} />
+        <button type="button" data-theme-toggle data-dark={t.themeDark} data-light={t.themeLight}>
+          <span data-theme-label>{t.themeDark}</span> <span class="wide">{t.paper}</span>
+        </button>
+        <button class="open-topics" type="button" popovertarget="topics">{t.topics}</button>
       </div>
     </header>
     <div class="page">
       <div class="left">
         {toc.length > 0 && (
-          <nav class="toc" aria-label="На этой странице">
-            <p>На этой странице</p>
+          <nav class="toc" aria-label={t.onThisPage}>
+            <p>{t.onThisPage}</p>
             <ul>{toc.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ul>
           </nav>
         )}
       </div>
       <main id="content"><slot /></main>
-      <TopicPanel current={topic} />
+      <TopicPanel lang={lang} current={topic} />
     </div>
     <footer class="site-footer">
-      <p>Факты сверены с официальной документацией 25 декабря 2026 года. Цены и версии меняются: перед важным решением откройте источник внизу темы.</p>
-      <p>Неофициальный учебный справочник. Claude и Claude Code — товарные знаки Anthropic. Другие названия принадлежат их владельцам.</p>
+      <p>{t.footerFacts}</p>
+      <p>{t.footerLegal}</p>
     </footer>
     <script>import '../scripts/main.ts';</script>
   </body>

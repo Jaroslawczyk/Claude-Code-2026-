@@ -1,17 +1,20 @@
 ---
+import { ui, type Lang } from '../i18n/ui.ts';
 import { inline } from '../lib/topics.ts';
 
-interface Props { changes: { was: string; now: string; how: string }[]; title?: string; id?: string; link?: string }
-const { changes, title = 'Устарело и чем заменить', id = 'errata', link } = Astro.props;
+interface Props { lang: Lang; changes: { was: string; now: string; how: string }[]; title?: string; id?: string; link?: string }
+const { lang, changes, id = 'errata', link } = Astro.props;
+const t = ui[lang];
+const title = Astro.props.title ?? t.errata;
 ---
 <section class="errata" id={id} aria-labelledby={`${id}-title`}>
   <h2 id={`${id}-title`}>{link ? <a href={link}>{title}</a> : title}</h2>
   <ol>
     {changes.map((change) => (
       <li>
-        <p class="was"><span class="tag">Было</span> <del set:html={inline(change.was)} /></p>
-        <p class="is"><span class="tag">Стало</span> <ins set:html={inline(change.now)} /></p>
-        <p class="how"><span class="tag">Как перейти</span> <span set:html={inline(change.how)} /></p>
+        <p class="was"><span class="tag">{t.was}</span> <del set:html={inline(change.was)} /></p>
+        <p class="is"><span class="tag">{t.is}</span> <ins set:html={inline(change.now)} /></p>
+        <p class="how"><span class="tag">{t.how}</span> <span set:html={inline(change.how)} /></p>
       </li>
     ))}
   </ol>

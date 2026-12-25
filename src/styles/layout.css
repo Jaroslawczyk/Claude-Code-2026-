@@ -39,11 +39,23 @@ button, input { font: inherit; color: inherit; }
 .site-header nav a:hover { color: var(--blue); }
 .site-header nav a[aria-current] { box-shadow: inset 0 -3px var(--red); }
 .actions { display: flex; gap: var(--s2); justify-self: end; }
-.actions button, .topics-close {
+.lang { position: relative; }
+.lang summary { display: flex; align-items: center; gap: var(--s1); list-style: none; }
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary::after { content: ''; border: 4px solid transparent; border-top-color: currentcolor; translate: 0 2px; }
+.lang ul {
+  position: absolute; right: 0; top: calc(100% + var(--s1)); z-index: 6; margin: 0; padding: var(--s1) 0; list-style: none;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5);
+}
+.lang a { display: block; padding: var(--s3) var(--s5) var(--s3) var(--s4); color: var(--ink); }
+.lang a:hover { background: var(--code-bar); }
+.lang a[aria-current] { font-weight: 700; }
+
+.actions button, .lang summary, .topics-close {
   min-height: 2.75rem; padding: 0 var(--s3); cursor: pointer; white-space: nowrap;
   background: none; border: 1px solid var(--rule); border-radius: var(--radius);
 }
-.actions button:hover, .topics-close:hover { border-color: var(--ink-soft); background: var(--sheet); }
+.actions button:hover, .lang summary:hover, .topics-close:hover { border-color: var(--ink-soft); background: var(--sheet); }
 .actions button:active, .topics-close:active { background: var(--rule); }
 
 /* Боковые колонки равны (1fr и 1fr), поэтому main всегда в центре окна. */
@@ -100,17 +112,18 @@ main { grid-column: 2; min-width: 0; padding: var(--s6) 0 var(--s7); }
 
 @media (max-width: 48rem) {
   .site-header { grid-template-columns: 1fr auto; gap: 0 var(--s2); padding: 0 var(--s4); position: static; }
-  .site-header nav { grid-row: 2; grid-column: 1 / -1; overflow-x: auto; margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s2); }
+  .site-header nav { grid-row: 2; grid-column: 1 / -1; flex-wrap: wrap; margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s2); }
   .site-header nav a { white-space: nowrap; padding: var(--s3) var(--s2); }
   .actions { padding: var(--s2) 0; }
   .page { padding: 0 var(--s4); }
   html { scroll-padding-top: var(--s4); }
 }
-@media (max-width: 60rem) { .brand span { display: none; } }
+@media (max-width: 64rem) { .brand span, .wide { display: none; } }
 @media (max-width: 23rem) {
   .site-header { grid-template-columns: minmax(0, 1fr); }
   .site-header nav { grid-row: auto; }
   .actions { justify-self: start; padding-top: 0; }
+  .lang ul { right: auto; left: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

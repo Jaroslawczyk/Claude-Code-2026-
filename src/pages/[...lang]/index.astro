@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Errata from '../../components/Errata.astro';
+import { ui } from '../../i18n/ui.ts';
+import { getRoadmap, getTopics, href, inline, langPaths, topicPath } from '../../lib/topics.ts';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = ui[lang];
+const roadmap = await getRoadmap(lang);
+const topics = await getTopics(lang);
+const total = topics.reduce((sum, topic) => sum + topic.data.changes.length, 0);
+const highlights = ['custom-commands', 'models', 'subagents'].map((id) => topics.find((topic) => topic.id === id)!.data.changes[0]!);
+---
+<Base lang={lang} path="/" title={t.siteTitle} description={t.siteDescription}>
+  <header class="hero">
+    <h1>{t.heroTitle}</h1>
+    <p class="lead">{t.heroLead}</p>
+    <p><a class="button" href={href(lang, topicPath(topics[0]!.id))}>{t.heroButton}</a></p>
+  </header>
+  <Errata lang={lang} changes={highlights} title={`${t.fixedSince} ${total}`} link={href(lang, '/changes/')} />
+  <section class="roadmap" aria-labelledby="roadmap-title">
+    <h2 id="roadmap-title">{t.navRoadmap}</h2>
+    <ol>
+      {roadmap.map((stage) => (
+        <li>
+          <h3>{stage.title}</h3>
+          <p>{stage.goal}</p>
+          <ul>
+            {stage.topics.map(({ id, data }) => (
+              <li><a href={href(lang, topicPath(id))}>{data.title}</a><span set:html={inline(data.card)} /></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>

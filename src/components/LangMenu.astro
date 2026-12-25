@@ -1,0 +1,16 @@
+---
+import { langNames, langs, ui, type Lang } from '../i18n/ui.ts';
+import { href } from '../lib/topics.ts';
+
+/** path — адрес страницы без приставки языка: меню ведёт на ту же страницу. */
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+---
+<details class="lang">
+  <summary aria-label={`${ui[lang].language}: ${langNames[lang]}`}>{lang.toUpperCase()}</summary>
+  <ul>
+    {langs.map((code) => (
+      <li><a href={href(code, path)} lang={code} hreflang={code} aria-current={code === lang ? 'true' : undefined}>{langNames[code]}</a></li>
+    ))}
+  </ul>
+</details>

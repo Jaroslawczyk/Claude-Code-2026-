@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import Errata from '../../components/Errata.astro';
+import { ui } from '../../i18n/ui.ts';
+import { getTopics, href, langPaths, topicPath } from '../../lib/topics.ts';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = ui[lang];
+const topics = await getTopics(lang);
+const toc = topics.map((topic) => ({ slug: topic.id, text: topic.data.title }));
+---
+<Base lang={lang} path="/changes/" title={`${t.changesTitle} · ${t.suffix}`} description={t.changesMeta} toc={toc}>
+  <header class="topic-head">
+    <h1>{t.changesTitle}</h1>
+    <p class="lead">{t.changesLead}</p>
+  </header>
+  {topics.map(({ id, data }) => <Errata lang={lang} changes={data.changes} title={data.title} id={id} link={href(lang, topicPath(id))} />)}
+</Base>

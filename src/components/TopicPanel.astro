@@ -1,26 +1,28 @@
 ---
-import { getRoadmap, topicHref, inline } from '../lib/topics.ts';
+import { ui, type Lang } from '../i18n/ui.ts';
+import { getRoadmap, href, inline, topicPath } from '../lib/topics.ts';
 
-interface Props { current?: string | undefined }
-const { current } = Astro.props;
-const roadmap = await getRoadmap();
+interface Props { lang: Lang; current?: string | undefined }
+const { lang, current } = Astro.props;
+const t = ui[lang];
+const roadmap = await getRoadmap(lang);
 ---
-<aside class="topics" id="topics" popover aria-label="Темы справочника">
+<aside class="topics" id="topics" popover aria-label={t.topicsLabel}>
   <div class="topics-head">
-    <label for="topic-filter">Найти тему</label>
-    <button class="topics-close" type="button" popovertarget="topics" popovertargetaction="hide">Закрыть</button>
-    <input id="topic-filter" type="search" placeholder="хуки, модели, /rewind…" autocomplete="off" />
+    <label for="topic-filter">{t.findTopic}</label>
+    <button class="topics-close" type="button" popovertarget="topics" popovertargetaction="hide">{t.close}</button>
+    <input id="topic-filter" type="search" placeholder={t.findPlaceholder} autocomplete="off" />
   </div>
-  <p data-empty hidden>Такой темы нет. Попробуйте другое слово.</p>
+  <p data-empty hidden>{t.noTopic}</p>
   {roadmap.map((stage) => (
     <section data-group>
       <h2>{stage.id}. {stage.title}</h2>
       <ul>
-        {stage.topics.map((topic) => (
-          <li data-search={`${topic.data.title} ${topic.data.card} ${stage.title}`.toLowerCase()}>
-            <a class="card" href={topicHref(topic)} aria-current={topic.id === current ? 'page' : undefined}>
-              <strong>{topic.data.title}</strong>
-              <span set:html={inline(topic.data.card)} />
+        {stage.topics.map(({ id, data }) => (
+          <li data-search={`${data.title} ${data.card} ${stage.title}`.toLowerCase()}>
+            <a class="card" href={href(lang, topicPath(id))} aria-current={id === current ? 'page' : undefined}>
+              <strong>{data.title}</strong>
+              <span set:html={inline(data.card)} />
             </a>
           </li>
         ))}
