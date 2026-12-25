@@ -1,0 +1,66 @@
+---
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/golos-text/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/tokens.css';
+import '../styles/layout.css';
+import '../styles/prose.css';
+import '../styles/ide.css';
+import '../styles/components.css';
+import TopicPanel from '../components/TopicPanel.astro';
+import { href } from '../lib/topics.ts';
+
+interface Props { title: string; description: string; topic?: string; toc?: { slug: string; text: string }[] }
+const { title, description, topic, toc = [] } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { url: href('/'), label: 'Дорожная карта' },
+  { url: href('/changes/'), label: 'Что устарело' },
+  { url: href('/quiz/'), label: 'Проверь себя' },
+];
+---
+<!doctype html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
+    <script is:inline src={href('/theme-init.js')}></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">К содержанию</a>
+    <header class="site-header">
+      <a class="brand" href={href('/')}>Claude Code <span>справочник</span></a>
+      <nav aria-label="Разделы">
+        {nav.map((item) => <a href={item.url} aria-current={path === item.url ? 'page' : undefined}>{item.label}</a>)}
+      </nav>
+      <div class="actions">
+        <button type="button" data-theme-toggle>Сменить тему</button>
+        <button class="open-topics" type="button" popovertarget="topics">Темы</button>
+      </div>
+    </header>
+    <div class="page">
+      <div class="left">
+        {toc.length > 0 && (
+          <nav class="toc" aria-label="На этой странице">
+            <p>На этой странице</p>
+            <ul>{toc.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ul>
+          </nav>
+        )}
+      </div>
+      <main id="content"><slot /></main>
+      <TopicPanel current={topic} />
+    </div>
+    <footer class="site-footer">
+      <p>Факты сверены с официальной документацией 25 декабря 2026 года. Цены и версии меняются: перед важным решением откройте источник внизу темы.</p>
+      <p>Неофициальный учебный справочник. Claude и Claude Code — товарные знаки Anthropic. Другие названия принадлежат их владельцам.</p>
+    </footer>
+    <script>import '../scripts/main.ts';</script>
+  </body>
+</html>

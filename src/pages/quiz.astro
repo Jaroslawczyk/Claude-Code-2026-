@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { questions } from '../data/quiz.ts';
+import { href, inline } from '../lib/topics.ts';
+---
+<Base title="Проверь себя · Справочник Claude Code" description="Вопросы по всем этапам дорожной карты с разбором ответов.">
+  <header class="topic-head">
+    <h1>Проверь себя</h1>
+    <p class="lead">Выберите ответ, и разбор появится сразу. Вопросы взяты из тестов курса, а ответы исправлены под конец 2026 года.</p>
+  </header>
+  <form class="quiz">
+    {questions.map((question, index) => (
+      <fieldset data-answer={question.answer}>
+        <legend>{index + 1}. <span set:html={inline(question.text)} /></legend>
+        {question.options.map((option, value) => (
+          <label><input type="radio" name={`q${index}`} value={value} /><span set:html={inline(option)} /></label>
+        ))}
+        <div role="status" data-result>
+          <p hidden><strong></strong> <span set:html={inline(question.why)} /> <a href={href(`/topics/${question.topic}/`)}>Открыть тему</a></p>
+        </div>
+      </fieldset>
+    ))}
+    <p class="score" role="status" data-score>Отвечено 0 из {questions.length}</p>
+  </form>
+</Base>
+<script>import '../scripts/quiz.ts';</script>

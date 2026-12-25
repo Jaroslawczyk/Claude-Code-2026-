@@ -1,0 +1,30 @@
+---
+import { getRoadmap, topicHref, inline } from '../lib/topics.ts';
+
+interface Props { current?: string | undefined }
+const { current } = Astro.props;
+const roadmap = await getRoadmap();
+---
+<aside class="topics" id="topics" popover aria-label="Темы справочника">
+  <div class="topics-head">
+    <label for="topic-filter">Найти тему</label>
+    <button class="topics-close" type="button" popovertarget="topics" popovertargetaction="hide">Закрыть</button>
+    <input id="topic-filter" type="search" placeholder="хуки, модели, /rewind…" autocomplete="off" />
+  </div>
+  <p data-empty hidden>Такой темы нет. Попробуйте другое слово.</p>
+  {roadmap.map((stage) => (
+    <section data-group>
+      <h2>{stage.id}. {stage.title}</h2>
+      <ul>
+        {stage.topics.map((topic) => (
+          <li data-search={`${topic.data.title} ${topic.data.card} ${stage.title}`.toLowerCase()}>
+            <a class="card" href={topicHref(topic)} aria-current={topic.id === current ? 'page' : undefined}>
+              <strong>{topic.data.title}</strong>
+              <span set:html={inline(topic.data.card)} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</aside>

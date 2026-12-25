@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/topics.ts';
+---
+<Base title="Страница не найдена" description="Такой страницы в справочнике нет.">
+  <header class="hero">
+    <h1>Такой страницы нет</h1>
+    <p class="lead">Возможно, ссылка устарела. Найдите тему в списке или вернитесь к дорожной карте.</p>
+    <p><a class="button" href={href('/')}>Открыть дорожную карту</a></p>
+  </header>
+</Base>

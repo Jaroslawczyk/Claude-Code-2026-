@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Errata from '../components/Errata.astro';
+import { getRoadmap, getTopics, href, inline, topicHref } from '../lib/topics.ts';
+
+const roadmap = await getRoadmap();
+const topics = await getTopics();
+const total = topics.reduce((sum, topic) => sum + topic.data.changes.length, 0);
+const pick = (id: string, index: number) => topics.find((topic) => topic.id === id)!.data.changes[index]!;
+const highlights = [pick('custom-commands', 0), pick('models', 0), pick('subagents', 0)];
+---
+<Base title="Claude Code: справочник и дорожная карта" description="Claude Code с нуля: дорожная карта из семи этапов, примеры кода и список того, что устарело к 2027 году.">
+  <header class="hero">
+    <h1>Claude Code от установки до своих агентов</h1>
+    <p class="lead">Дорожная карта для тех, кто пишет код вместе с ИИ. Идите по этапам сверху вниз или сразу откройте нужную тему.</p>
+    <p><a class="button" href={topicHref(topics[0]!)}>Начать с первой темы</a></p>
+  </header>
+  <Errata changes={highlights} title={`Исправлено с января 2026: ${total}`} link={href('/changes/')} />
+  <section class="roadmap" aria-labelledby="roadmap-title">
+    <h2 id="roadmap-title">Дорожная карта</h2>
+    <ol>
+      {roadmap.map((stage) => (
+        <li>
+          <h3>{stage.title}</h3>
+          <p>{stage.goal}</p>
+          <ul>
+            {stage.topics.map((topic) => (
+              <li><a href={topicHref(topic)}>{topic.data.title}</a><span set:html={inline(topic.data.card)} /></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>

@@ -1,0 +1,10 @@
+# исходники курса: в публичный репозиторий не выкладываются
+*.docx
+
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.claude/
+.DS_Store

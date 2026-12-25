@@ -1,0 +1,94 @@
+.hero { padding: var(--s5) 0 var(--s4); }
+.hero h1 { font-size: clamp(2.25rem, 1.3rem + 4vw, 3.75rem); line-height: 1.08; }
+.button {
+  display: inline-block; padding: var(--s3) var(--s5); border-radius: var(--radius);
+  background: var(--blue); color: var(--paper); font: 600 1rem/1.4 var(--sans); text-decoration: none;
+}
+.button:hover { background: var(--ink); }
+.button:active { background: var(--ink-soft); }
+
+/* Памятка: отметка маркером на полях. */
+.memo { margin: var(--s5) 0; padding: var(--s4) var(--s5); background: var(--mark); border-radius: var(--radius); }
+.memo h2 { margin: 0 0 var(--s3); font-size: 1.125rem; }
+.memo ul { margin: 0; padding-left: 1.2rem; }
+.memo li { margin-bottom: var(--s2); }
+.memo p { margin: var(--s3) 0 0; }
+
+/* Errata: вклейка с правками, главный приём справочника. */
+.errata {
+  margin: var(--s6) 0; padding: var(--s5); background: var(--slip); border: 1px solid var(--slip-rule);
+  box-shadow: 0 1px 0 var(--slip-rule), 0 6px 14px -10px rgb(0 0 0 / 0.45);
+}
+.errata h2 { margin: 0 0 var(--s4); font-size: 1.375rem; }
+.errata h2 a { color: inherit; }
+.errata ol { list-style: none; margin: 0; padding: 0; }
+.errata li + li { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px dashed var(--slip-rule); }
+.errata p { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--s2); margin: 0 0 var(--s2); }
+.errata .tag { font: 500 0.875rem/1.9 var(--sans); color: var(--ink-soft); }
+.errata del { color: var(--red); text-decoration-thickness: 1.5px; }
+.errata del code { text-decoration: line-through; }
+.errata ins { font-weight: 600; text-decoration: none; }
+.errata .how { font-size: 1rem; }
+
+/* Дорожная карта: сплошная линия маршрута с номерами этапов. */
+.roadmap > h2 { font-size: 1.75rem; margin: var(--s7) 0 var(--s5); }
+.roadmap > ol { list-style: none; margin: 0; padding: 0; counter-reset: stage; }
+.roadmap > ol > li { position: relative; padding: 0 0 var(--s6) 4rem; counter-increment: stage; }
+.roadmap > ol > li::before {
+  content: counter(stage); position: absolute; left: 0; top: -0.3rem; z-index: 1;
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+  background: var(--paper); border: 2px solid var(--red); border-radius: 50%; color: var(--red);
+  font: 700 1.125rem/1 var(--serif);
+}
+.roadmap > ol > li:not(:last-child)::after {
+  content: ''; position: absolute; left: calc(1.25rem - 1px); top: 2.2rem; bottom: 0.3rem; border-left: 2px solid var(--red);
+}
+.roadmap h3 { margin: 0 0 var(--s1); font-size: 1.375rem; }
+.roadmap p { margin: 0 0 var(--s3); color: var(--ink-soft); }
+.roadmap ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.roadmap ul li { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.roadmap ul a { display: block; font-weight: 600; }
+.roadmap ul span { font: 400 0.9375rem/1.45 var(--sans); color: var(--ink-soft); }
+
+/* Поиск и «Закрыть» всегда на виду, даже в середине списка. */
+.topics-head { position: sticky; top: 0; z-index: 1; padding: var(--s5) 0 var(--s3); background: var(--paper); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s2); font: 600 0.9375rem/1.3 var(--sans); }
+.topics-head input {
+  grid-column: 1 / -1; width: 100%; min-height: 2.75rem; padding: 0 var(--s3); font-weight: 400; font-size: 1rem;
+  background: var(--sheet); border: 1px solid var(--ink-soft); border-radius: var(--radius);
+}
+.topics h2 { margin: var(--s5) 0 var(--s2); font: 600 0.9375rem/1.3 var(--sans); }
+.topics ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.topics > p { font: 400 0.9375rem/1.4 var(--sans); }
+.card {
+  display: block; padding: var(--s3); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius);
+  color: var(--ink); text-decoration: none; font: 400 0.875rem/1.4 var(--sans);
+}
+.card strong { display: block; font: 600 1rem/1.3 var(--serif); }
+.card span { color: var(--ink-soft); }
+.card:hover { border-color: var(--blue); }
+.card:hover strong { color: var(--blue); }
+.card[aria-current] { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+
+.sources { font: 400 0.9375rem/1.5 var(--sans); }
+.sources h2 { font-size: 1rem; margin: var(--s6) 0 var(--s2); }
+.sources ul { margin: 0; padding-left: 1.2rem; }
+.sources p { color: var(--ink-soft); }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--rule); }
+.pager a { font-weight: 600; padding: var(--s2) 0; }
+.pager [rel='next'] { grid-column: 2; text-align: right; }
+.pager span { display: block; font: 400 0.875rem/1.4 var(--sans); color: var(--ink-soft); }
+
+.quiz fieldset { margin: 0 0 var(--s6); padding: 0; border: 0; min-width: 0; }
+.quiz legend { padding: 0; margin-bottom: var(--s3); font-weight: 600; font-size: 1.125rem; }
+.quiz label { display: flex; gap: var(--s3); align-items: baseline; padding: var(--s3); border: 1px solid var(--rule); background: var(--sheet); margin-top: -1px; cursor: pointer; }
+.quiz label:hover { background: var(--code-bar); }
+.quiz [data-state='right'] label:has(:checked) { background: var(--mark); }
+.quiz [data-state='wrong'] label:has(:checked) { background: var(--slip); }
+.quiz [data-result] p { margin: var(--s3) 0 0; }
+.quiz .score { position: sticky; bottom: 0; margin: 0; padding: var(--s3) 0; background: var(--paper); border-top: 1px solid var(--rule); font: 600 1rem/1.4 var(--sans); }
+
+@media (max-width: 30rem) {
+  .errata, .memo { padding: var(--s4); }
+  .errata p { grid-template-columns: 1fr; gap: 0; }
+  .roadmap > ol > li { padding-left: 3.25rem; }
+}

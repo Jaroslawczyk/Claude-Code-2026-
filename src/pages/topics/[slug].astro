@@ -1,0 +1,50 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Errata from '../../components/Errata.astro';
+import { stages } from '../../data/stages.ts';
+import { getTopics, inline, topicHref } from '../../lib/topics.ts';
+
+export const getStaticPaths = (async () => {
+  const topics = await getTopics();
+  return topics.map((topic, index) => ({
+    params: { slug: topic.id },
+    props: { topic, prev: topics[index - 1], next: topics[index + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { topic, prev, next } = Astro.props;
+const { title, card, stage, lessons, now, changes, sources } = topic.data;
+const { Content, headings } = await render(topic);
+const toc = [
+  { slug: 'memo', text: 'Памятка' },
+  ...headings.filter((h) => h.depth === 2).map(({ slug, text }) => ({ slug, text })),
+  ...(changes.length ? [{ slug: 'errata', text: 'Устарело и чем заменить' }] : []),
+];
+---
+<Base title={`${title} · Справочник Claude Code`} description={card.replaceAll('`', '')} topic={topic.id} toc={toc}>
+  <article>
+    <header class="topic-head">
+      <p class="crumb">Этап {stage}. {stages[stage - 1]!.title}</p>
+      <h1>{title}</h1>
+      <p class="lead" set:html={inline(card)} />
+    </header>
+    <section class="memo" id="memo" aria-labelledby="memo-title">
+      <h2 id="memo-title">Памятка: актуально на рубеже 2026/2027</h2>
+      <ul>{now.map((fact) => <li set:html={inline(fact)} />)}</ul>
+      {changes.length > 0 && <p><a href="#errata">Что из январских советов уже не работает: {changes.length}</a></p>}
+    </section>
+    <div class="prose"><Content /></div>
+    {changes.length > 0 && <Errata changes={changes} />}
+    <section class="sources">
+      <h2>Источники</h2>
+      <ul>{sources.map((url) => <li><a href={url} rel="noopener">{url.replace('https://', '')}</a></li>)}</ul>
+      <p>Уроки курса по этой теме: {lessons.join(', ')}</p>
+    </section>
+    <nav class="pager" aria-label="Соседние темы">
+      {prev && <a rel="prev" href={topicHref(prev)}><span>Назад</span>{prev.data.title}</a>}
+      {next && <a rel="next" href={topicHref(next)}><span>Дальше</span>{next.data.title}</a>}
+    </nav>
+  </article>
+</Base>

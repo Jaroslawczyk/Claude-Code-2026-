@@ -1,0 +1,41 @@
+/* Две бумаги: газетная светлая и чёрная. Синий — чернила (ссылки), красный — карандаш корректора. */
+:root {
+  --paper: #f1f0e8;
+  --sheet: #f9f8f3;
+  --ink: #22272b;
+  --ink-soft: #555c60;
+  --rule: #cbc9bb;
+  --blue: #1f4f8b;
+  --red: #a8261c;
+  --slip: #fdf3ce;
+  --slip-rule: #d9c67c;
+  --mark: #dfe9d8;
+  --code-bg: #ffffff;
+  --code-bar: #e6e5da;
+  color-scheme: light;
+
+  --serif: 'Literata Variable', Georgia, serif;
+  --sans: 'Golos Text Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', Consolas, monospace;
+
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem;
+  --s5: 1.5rem; --s6: 2.25rem; --s7: 3.5rem;
+  --radius: 4px;
+  --header: 3.5rem;
+}
+
+[data-theme='dark'] {
+  --paper: #1c1e1d;
+  --sheet: #242725;
+  --ink: #e4e1d6;
+  --ink-soft: #aaa99f;
+  --rule: #42463f;
+  --blue: #93bdec;
+  --red: #f3978a;
+  --slip: #35301f;
+  --slip-rule: #6a5e33;
+  --mark: #2b372b;
+  --code-bg: #171918;
+  --code-bar: #2c302d;
+  color-scheme: dark;
+}
